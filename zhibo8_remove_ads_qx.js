@@ -186,8 +186,9 @@ function withoutLabels(items, blocked) {
 }
 
 // 假设性开关：HAR 未下发比赛页横向 Tab 列表，「专家/精选」Tab 疑似客户端写死。
-// 假设1 matchs.ep.vip/bd=false 已被真机证伪（2026-12-07 HAR 中 ep 已 false 但 Tab 仍在）。
-// 假设2 ep_plan_mode=0 待设备验证；若仍不隐藏则判定 Tab 写死，停止尝试，仅保留内容清空。
+// 假设1 matchs.ep.vip/bd=false 已真机证伪；假设2 ep_plan_mode=0 已真机证伪（Tab 仍在）。
+// 假设3（最后一组）：清空 expert 标签串 + ep_live=false，赌客户端标签为空时隐藏 Tab。
+// 若仍不隐藏则判定 Tab 写死，停止尝试，仅保留内容清空。
 function disableGuessEp(data) {
   var ep = data.matchs && data.matchs.ep;
   if (ep) {
@@ -196,6 +197,25 @@ function disableGuessEp(data) {
   }
   if (data.matchs && typeof data.matchs.ep_plan_mode !== "undefined") {
     data.matchs.ep_plan_mode = 0;
+  }
+  var m = data.matchs;
+  if (m) {
+    if (typeof m.expert === "string") {
+      m.expert = "";
+    }
+    if (typeof m.expert_live === "string") {
+      m.expert_live = "";
+    }
+    if (m.expert_tag && typeof m.expert_tag === "object") {
+      Object.keys(m.expert_tag).forEach(function (k) {
+        if (typeof m.expert_tag[k] === "string") {
+          m.expert_tag[k] = "";
+        }
+      });
+    }
+  }
+  if (data.ab_mode && typeof data.ab_mode.ep_live !== "undefined") {
+    data.ab_mode.ep_live = false;
   }
 }
 
