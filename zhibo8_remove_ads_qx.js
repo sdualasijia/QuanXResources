@@ -18,7 +18,6 @@ try {
     removeAiTab(data);
     removeGameTab(data);
     removeGameFavorite(data);
-    disableGuessEp(data);
   } else if (url.indexOf("/activities/config.php") !== -1) {
     disableActivityConfig(data);
   } else if (url.indexOf("/found/") !== -1 && Array.isArray(data)) {
@@ -185,39 +184,9 @@ function withoutLabels(items, blocked) {
   });
 }
 
-// 假设性开关：HAR 未下发比赛页横向 Tab 列表，「专家/精选」Tab 疑似客户端写死。
-// 假设1 matchs.ep.vip/bd=false 已真机证伪；假设2 ep_plan_mode=0 已真机证伪（Tab 仍在）。
-// 假设3（最后一组）：清空 expert 标签串 + ep_live=false，赌客户端标签为空时隐藏 Tab。
-// 若仍不隐藏则判定 Tab 写死，停止尝试，仅保留内容清空。
-function disableGuessEp(data) {
-  var ep = data.matchs && data.matchs.ep;
-  if (ep) {
-    ep.vip = false;
-    ep.bd = false;
-  }
-  if (data.matchs && typeof data.matchs.ep_plan_mode !== "undefined") {
-    data.matchs.ep_plan_mode = 0;
-  }
-  var m = data.matchs;
-  if (m) {
-    if (typeof m.expert === "string") {
-      m.expert = "";
-    }
-    if (typeof m.expert_live === "string") {
-      m.expert_live = "";
-    }
-    if (m.expert_tag && typeof m.expert_tag === "object") {
-      Object.keys(m.expert_tag).forEach(function (k) {
-        if (typeof m.expert_tag[k] === "string") {
-          m.expert_tag[k] = "";
-        }
-      });
-    }
-  }
-  if (data.ab_mode && typeof data.ab_mode.ep_live !== "undefined") {
-    data.ab_mode.ep_live = false;
-  }
-}
+// 比赛页「专家/精选」Tab 为客户端写死：三组配置开关假设（ep.vip/bd、ep_plan_mode、
+// expert 标签+ep_live）均于 2026-12-07 真机证伪，圈X 无法隐藏 Tab 本身，已停止尝试。
+// 最终能力边界：Tab 空壳保留，其内容经 emptyGuessFeed 清空。
 
 // 精选/专家页整页内容（折扣 banner + 筛选 + 专家方案列表）由 guess /api/n/rcd 下发，
 // 四个子 Tab 对应四种容器：scheme_rcd(推荐) / live_rcd(主播) / plan(计划单) / daily(不中退)。
