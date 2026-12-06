@@ -1,0 +1,11 @@
+# 直播吧去广告 · filter 层兜底（Quantumult X）
+# 目的：不依赖 MITM 拦截穿山甲广告决策域。开启 QUIC 后 get_ads 可能走 HTTP/3，
+#       rewrite 的 reject-dict 解不开 QUIC；filter 按 host 匹配有望连 QUIC 一起拦。
+#       ⚠️ 圈X 对 QUIC 是否做 SNI 嗅探并按 host 匹配未验证，本条为实验性兜底。
+# 依据 2026-12-06 HAR：get_ads 仅在 api-access.pangolin-sdk-toutiao.com（43 条）；
+#       toutiao1.com 镜像仅 stats 上报（30 条），不承载广告决策，故不拦。
+# 引用方式（inserted-resource=true 必需：穿山甲解析到国内 IP，
+#       否则会被 [filter_local] 的 geoip, cn, direct 抢行）：
+#   <本文件 raw 地址>, tag=直播吧穿山甲兜底, force-policy=reject, inserted-resource=true, update-interval=86400, opt-parser=false, enabled=true
+
+host-suffix, pangolin-sdk-toutiao.com, reject
