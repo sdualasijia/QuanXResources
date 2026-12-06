@@ -18,12 +18,15 @@ try {
     removeAiTab(data);
     removeGameTab(data);
     removeGameFavorite(data);
+    disableGuessEp(data);
   } else if (url.indexOf("/activities/config.php") !== -1) {
     disableActivityConfig(data);
   } else if (url.indexOf("/found/") !== -1 && Array.isArray(data)) {
     data = data.filter(function (section) {
       return section && section.is_game !== true;
     });
+  } else if (url.indexOf("guess.qiumibao.com/api/n/rcd") !== -1) {
+    emptyGuessFeed(data);
   }
 
   $done({ body: JSON.stringify(data) });
@@ -180,4 +183,41 @@ function withoutLabels(items, blocked) {
   return items.filter(function (item) {
     return blocked.indexOf(item) === -1;
   });
+}
+
+// 假设性开关：两份 HAR 均未下发比赛页横向 Tab 列表，「精选」Tab 疑似客户端写死、
+// 由 matchs.ep 的付费方案开关 gating。翻 vip/bd 是否真能隐藏 Tab 需设备验证；
+// 即使 Tab 仍在，emptyGuessFeed 也会让其内容为空。
+function disableGuessEp(data) {
+  var ep = data.matchs && data.matchs.ep;
+  if (ep) {
+    ep.vip = false;
+    ep.bd = false;
+  }
+}
+
+// 精选页整页内容（折扣 banner + 筛选 + 专家方案列表）由该接口下发，清空即空页。
+function emptyGuessFeed(data) {
+  var d = data && data.data;
+  if (!d) {
+    return;
+  }
+  if (d.banner) {
+    d.banner.url = "";
+    d.banner.img = "";
+  }
+  var s = d.scheme_rcd;
+  if (s) {
+    s.list = [];
+    s.last_id = "";
+    [s.tip_banner, s.sub_banner].forEach(function (b) {
+      if (b) {
+        Object.keys(b).forEach(function (k) {
+          if (typeof b[k] === "string") {
+            b[k] = "";
+          }
+        });
+      }
+    });
+  }
 }
