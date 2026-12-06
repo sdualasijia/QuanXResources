@@ -185,39 +185,55 @@ function withoutLabels(items, blocked) {
   });
 }
 
-// 假设性开关：两份 HAR 均未下发比赛页横向 Tab 列表，「精选」Tab 疑似客户端写死、
-// 由 matchs.ep 的付费方案开关 gating。翻 vip/bd 是否真能隐藏 Tab 需设备验证；
-// 即使 Tab 仍在，emptyGuessFeed 也会让其内容为空。
+// 假设性开关：HAR 未下发比赛页横向 Tab 列表，「专家/精选」Tab 疑似客户端写死。
+// 假设1 matchs.ep.vip/bd=false 已被真机证伪（2026-12-07 HAR 中 ep 已 false 但 Tab 仍在）。
+// 假设2 ep_plan_mode=0 待设备验证；若仍不隐藏则判定 Tab 写死，停止尝试，仅保留内容清空。
 function disableGuessEp(data) {
   var ep = data.matchs && data.matchs.ep;
   if (ep) {
     ep.vip = false;
     ep.bd = false;
   }
+  if (data.matchs && typeof data.matchs.ep_plan_mode !== "undefined") {
+    data.matchs.ep_plan_mode = 0;
+  }
 }
 
-// 精选页整页内容（折扣 banner + 筛选 + 专家方案列表）由该接口下发，清空即空页。
+// 精选/专家页整页内容（折扣 banner + 筛选 + 专家方案列表）由 guess /api/n/rcd 下发，
+// 四个子 Tab 对应四种容器：scheme_rcd(推荐) / live_rcd(主播) / plan(计划单) / daily(不中退)。
+// 2026-12-07 HAR 实证：scheme_rcd 清空已在设备生效；其余三种容器同结构补齐。
 function emptyGuessFeed(data) {
   var d = data && data.data;
   if (!d) {
     return;
   }
-  if (d.banner) {
-    d.banner.url = "";
-    d.banner.img = "";
-  }
-  var s = d.scheme_rcd;
-  if (s) {
-    s.list = [];
-    s.last_id = "";
-    [s.tip_banner, s.sub_banner].forEach(function (b) {
-      if (b) {
-        Object.keys(b).forEach(function (k) {
-          if (typeof b[k] === "string") {
-            b[k] = "";
-          }
-        });
-      }
+  blankStrings(d.banner);
+  ["scheme_rcd", "live_rcd", "plan", "daily"].forEach(function (k) {
+    var c = d[k];
+    if (!c) {
+      return;
+    }
+    if (Array.isArray(c.list)) {
+      c.list = [];
+    }
+    if (typeof c.last_id === "string") {
+      c.last_id = "";
+    }
+    ["banner", "tip_banner", "sub_banner", "sign"].forEach(function (bk) {
+      blankStrings(c[bk]);
     });
+  });
+}
+
+function blankStrings(o) {
+  if (!o || typeof o !== "object") {
+    return;
   }
+  Object.keys(o).forEach(function (k) {
+    if (typeof o[k] === "string") {
+      o[k] = "";
+    } else if (o[k] && typeof o[k] === "object") {
+      blankStrings(o[k]);
+    }
+  });
 }
