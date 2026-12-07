@@ -1,0 +1,8 @@
+# 云端中继日本出口覆盖表
+# cable.ua5v.com / cable.auth.com 固定日本，与 Google AI 同区；
+# 以 force-policy=日本节点 + inserted-resource=true 引用，压过 Global.list(ua5v→国际媒体) 与兜底自动选择。
+# 注意：cable.auth.com CNAME 到 Apple push courier，若 DoH 返回国内 APNs 段，
+#       geoip,cn,direct 在 filter_local 先于普通 remote 但后于 inserted，本表 inserted 仍优先，故恒日本。
+
+host-suffix, ua5v.com, RelayJP
+host, cable.auth.com, RelayJP
