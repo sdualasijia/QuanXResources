@@ -1,0 +1,19 @@
+# OpenAI / Claude 美区表（AppleFlow AI-Ext 去除 Google 子集）
+# Google AI 域已移交 google_ai_jp.list（日本），本表不再含 Google，避免 inserted 死重复
+# 以 force-policy=美国节点 + inserted-resource=true 引用
+host-suffix, openai.com, AppleAI
+host-suffix, chatgpt.com, AppleAI
+host-suffix, chat.com, AppleAI
+host-suffix, sora.com, AppleAI
+host-suffix, oaistatic.com, AppleAI
+host-suffix, oaiusercontent.com, AppleAI
+host-suffix, oaistatsig.com, AppleAI
+host-suffix, openai.com.cdn.cloudflare.net, AppleAI
+host, openai-api.arkoselabs.com, AppleAI
+host-suffix, chatgpt.livekit.cloud, AppleAI
+host-suffix, host.livekit.cloud, AppleAI
+host-suffix, turn.livekit.cloud, AppleAI
+host-suffix, anthropic.com, AppleAI
+host-suffix, claude.ai, AppleAI
+host-suffix, claude.com, AppleAI
+host-suffix, claudeusercontent.com, AppleAI
