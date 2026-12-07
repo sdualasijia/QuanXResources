@@ -1,0 +1,29 @@
+# Google AI 全量日本出口覆盖表
+# 用途：以 inserted-resource=true + force-policy=日本节点 引用，且排在 AppleFlow AI-Ext 之前，
+#       压过其 force-policy=美国节点，使 Google AI 会话同区（日本）。
+# 组成：blackmatrix7 Gemini.list 全表 + AppleFlow AI-Ext 中的 Google 子集 + 登录/consent 会话域。
+# 副作用（有意为之）：www.google.com（搜索）、accounts.google.com（登录）、clients6.google.com
+#       一并走日本，保证 Gemini 会话不跨区；Google 搜索/登录出口随之变为日本。
+# 不含 googleapis.com 泛域（会误伤 maps/firebase 等非 AI 服务）；
+#       generativelanguage 由 host-keyword 覆盖。
+
+host, ai.google.dev, GoogleAI
+host, alkalimakersuite-pa.clients6.google.com, GoogleAI
+host, makersuite.google.com, GoogleAI
+host, aistudio.google.com, GoogleAI
+host, gemini.gstatic.com, GoogleAI
+host, lens.google.com, GoogleAI
+host, robinfrontend-pa.googleapis.com, GoogleAI
+host, www.google.com, GoogleAI
+host-suffix, bard.google.com, GoogleAI
+host-suffix, deepmind.com, GoogleAI
+host-suffix, deepmind.google, GoogleAI
+host-suffix, gemini.google.com, GoogleAI
+host-suffix, generativeai.google, GoogleAI
+host-suffix, proactivebackend-pa.googleapis.com, GoogleAI
+host-suffix, apis.google.com, GoogleAI
+host-suffix, clients6.google.com, GoogleAI
+host-suffix, accounts.google.com, GoogleAI
+host-keyword, colab, GoogleAI
+host-keyword, developerprofiles, GoogleAI
+host-keyword, generativelanguage, GoogleAI
